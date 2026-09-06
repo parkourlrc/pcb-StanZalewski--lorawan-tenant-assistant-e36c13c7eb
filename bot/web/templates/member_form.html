@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{% if member %} — Edytuj{% else %} — Dodaj użytkownika{% endif %}{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-3 mb-4">
+  <a href="/members" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
+  <h4 class="mb-0">
+    {% if member %}<i class="bi bi-pencil-square me-2"></i>Edytuj: {{ member.name }} {{ member.surname }}
+    {% else %}<i class="bi bi-person-plus-fill me-2"></i>Dodaj użytkownika{% endif %}
+  </h4>
+</div>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <form method="post">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Imię *</label>
+          <input type="text" name="name" class="form-control" required
+                 value="{{ member.name if member else '' }}" placeholder="Jan">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Nazwisko *</label>
+          <input type="text" name="surname" class="form-control" required
+                 value="{{ member.surname if member else '' }}" placeholder="Kowalski">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Telefon *</label>
+          <input type="text" name="phone" class="form-control" required
+                 value="{{ member.phone if member else '' }}" placeholder="+48500000000">
+          <div class="form-text">Używany jako identyfikator — musi być unikalny.</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">WhatsApp</label>
+          <input type="text" name="whatsapp_number" class="form-control"
+                 value="{{ member.whatsapp_number if member and member.whatsapp_number else '' }}"
+                 placeholder="+48500000000">
+          <div class="form-text">Numer, z którego użytkownik będzie pisać do bota na WhatsApp.</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Telegram ID <span class="text-muted fw-normal">(opcjonalnie)</span></label>
+          <input type="text" name="telegram_id" class="form-control"
+                 value="{{ member.telegram_id if member and member.telegram_id else '' }}"
+                 placeholder="123456789">
+          <div class="form-text">Numeryczny ID z Telegrama (nie @username). Użytkownik może sprawdzić przez @userinfobot.</div>
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold">Dostęp do bram *</label>
+          <div class="d-flex flex-wrap gap-3 mt-1">
+            {% for gate_id, gate in gates.items() %}
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="selected_gates"
+                     value="{{ gate_id }}" id="gate_{{ gate_id }}"
+                     {% if member and gate_id in member.gates.split(',') %}checked{% endif %}
+                     {% if not member %}checked{% endif %}>
+              <label class="form-check-label" for="gate_{{ gate_id }}">
+                {{ gate['display_name'] }}
+              </label>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% if member %}
+        <div class="col-12">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" name="active" id="active"
+                   {% if member.active %}checked{% endif %}>
+            <label class="form-check-label" for="active">Konto aktywne</label>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-check-lg me-1"></i>{% if member %}Zapisz zmiany{% else %}Dodaj użytkownika{% endif %}
+        </button>
+        <a href="/members" class="btn btn-outline-secondary">Anuluj</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

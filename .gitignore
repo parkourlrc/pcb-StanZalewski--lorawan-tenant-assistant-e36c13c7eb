@@ -1,0 +1,33 @@
+# Secrets — NEVER commit
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Runtime data — contains tenant personal data and access logs
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Backups
+*.bak
+*.bak-*
+bot.bak-*
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# KiCad noise
+*-backups/
+fp-info-cache
+*.kicad_prl
+*~
+*.lck
+
+# OS
+.DS_Store

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %} — Użytkownicy{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="mb-0"><i class="bi bi-people-fill me-2"></i>Użytkownicy</h4>
+  <a href="/members/add" class="btn btn-primary"><i class="bi bi-person-plus-fill me-1"></i>Dodaj użytkownika</a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>#</th><th>Imię i nazwisko</th><th>Telefon</th><th>WhatsApp</th><th>Telegram ID</th>
+          <th>Bramy</th><th>Status</th><th>Akcje</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in members %}
+        <tr class="{% if not m.active %}table-secondary{% endif %}">
+          <td class="text-muted">{{ m.id }}</td>
+          <td><strong>{{ m.name }} {{ m.surname }}</strong></td>
+          <td>{{ m.phone }}</td>
+          <td>{% if m.whatsapp_number %}<i class="bi bi-whatsapp text-success me-1"></i>{{ m.whatsapp_number }}{% else %}<span class="text-muted">—</span>{% endif %}</td>
+          <td class="text-muted">{{ m.telegram_id or '—' }}</td>
+          <td>
+            {% for g in m.gates.split(',') %}
+              {% if g.strip() in gates %}
+                <span class="badge bg-primary">{{ gates[g.strip()]['name'] }}</span>
+              {% endif %}
+            {% endfor %}
+          </td>
+          <td>
+            {% if m.active %}
+              <span class="badge bg-success">Aktywny</span>
+            {% else %}
+              <span class="badge bg-secondary">Nieaktywny</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="/members/{{ m.id }}/edit" class="btn btn-sm btn-outline-primary me-1">
+              <i class="bi bi-pencil"></i>
+            </a>
+            <form method="post" action="/members/{{ m.id }}/delete" style="display:inline"
+                  onsubmit="return confirm('Dezaktywować użytkownika {{ m.name }} {{ m.surname }}? (Można cofnąć edytując konto.)')"
+                  title="Dezaktywuj — cofnij dostęp, ale zachowaj rekord">
+              <button class="btn btn-sm btn-outline-secondary me-1"><i class="bi bi-person-x"></i></button>
+            </form>
+            <form method="post" action="/members/{{ m.id }}/remove" style="display:inline"
+                  onsubmit="return confirm('Usunąć TRWALE użytkownika {{ m.name }} {{ m.surname }}? Tej operacji nie można cofnąć. Historia otwarć bram zostanie zachowana jako \'Nieznany\'.')"
+                  title="Usuń trwale — nieodwracalne">
+              <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-4">Brak użytkowników — <a href="/members/add">dodaj pierwszego</a></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

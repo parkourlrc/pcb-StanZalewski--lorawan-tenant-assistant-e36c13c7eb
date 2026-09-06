@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %} — Historia{% endblock %}
+{% block content %}
+<h4 class="mb-4"><i class="bi bi-clock-history me-2"></i>Historia otwarć</h4>
+
+<form method="get" class="d-flex gap-2 mb-3 align-items-center">
+  <select name="gate_id" class="form-select w-auto">
+    <option value="">Wszystkie bramy</option>
+    {% for gid, gate in gates.items() %}
+    <option value="{{ gid }}" {% if gate_id==gid %}selected{% endif %}>{{ gate['display_name'] }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-outline-secondary">Filtruj</button>
+  {% if gate_id %}<a href="/history" class="btn btn-outline-danger btn-sm">Wyczyść</a>{% endif %}
+</form>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>Czas</th><th>Użytkownik</th><th>Brama</th>
+          <th>Komenda</th><th>Kanał</th><th>Status</th><th>Uwagi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td class="text-muted">{{ log.timestamp.strftime('%d.%m %H:%M:%S') }}</td>
+          <td>
+            {% if log.member %}
+              {{ log.member.name }} {{ log.member.surname }}
+            {% else %}
+              <span class="text-danger">{{ log.identifier }}</span>
+            {% endif %}
+          </td>
+          <td>{{ log.gate_name or '—' }}</td>
+          <td><code>{{ log.raw_command }}</code></td>
+          <td><span class="badge bg-info text-dark">{{ log.channel }}</span></td>
+          <td>
+            {% if not log.success %}
+              <span class="badge badge-fail">Odmowa</span>
+            {% elif log.ack_received %}
+              <span class="badge badge-ack">OK + ACK</span>
+            {% else %}
+              <span class="badge badge-noack">Wysłano</span>
+            {% endif %}
+          </td>
+          <td class="text-muted">{{ log.note or '' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">Brak wpisów</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if pages > 1 %}
+  <div class="card-footer">
+    <nav>
+      <ul class="pagination pagination-sm mb-0">
+        {% for p in range(1, pages+1) %}
+        <li class="page-item {% if p==page %}active{% endif %}">
+          <a class="page-link" href="?page={{ p }}&gate_id={{ gate_id }}">{{ p }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

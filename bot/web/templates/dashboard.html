@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %} — Dashboard{% endblock %}
+{% block content %}
+<h4 class="mb-4"><i class="bi bi-speedometer2 me-2"></i>Dashboard</h4>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card text-center shadow-sm">
+      <div class="card-body">
+        <h1 class="display-5 fw-bold text-primary">{{ members_count }}</h1>
+        <p class="text-muted mb-0">Aktywni użytkownicy</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center shadow-sm">
+      <div class="card-body">
+        <h1 class="display-5 fw-bold text-success">{{ total_opens }}</h1>
+        <p class="text-muted mb-0">Łączne otwarcia</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center shadow-sm">
+      <div class="card-body">
+        <h1 class="display-5 fw-bold text-secondary">{{ gates|length }}</h1>
+        <p class="text-muted mb-0">Bramy w systemie</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <strong><i class="bi bi-clock-history me-1"></i>Ostatnie zdarzenia</strong>
+    <a href="/history" class="btn btn-sm btn-outline-secondary">Pełna historia</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Czas</th><th>Użytkownik</th><th>Brama</th><th>Kanał</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in recent %}
+        <tr>
+          <td class="text-muted small">{{ log.timestamp.strftime('%d.%m.%Y %H:%M:%S') }}</td>
+          <td>
+            {% if log.member %}
+              {{ log.member.name }} {{ log.member.surname }}
+            {% else %}
+              <span class="text-danger">Nieznany ({{ log.identifier }})</span>
+            {% endif %}
+          </td>
+          <td>{{ log.gate_name or '—' }}</td>
+          <td><span class="badge bg-info text-dark">{{ log.channel }}</span></td>
+          <td>
+            {% if not log.success %}
+              <span class="badge badge-fail">Brak dostępu</span>
+            {% elif log.ack_received %}
+              <span class="badge badge-ack">OK + ACK</span>
+            {% else %}
+              <span class="badge badge-noack">Wysłano / brak ACK</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-4">Brak zdarzeń</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
