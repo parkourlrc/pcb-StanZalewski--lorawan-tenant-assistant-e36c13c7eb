@@ -13,8 +13,8 @@ the gates that particular tenant may open, and `usterka` (fault report), a
 guided flow that collects a description and contact address and routes it to
 the administrator by email.
 
-Custom hardware (KiCad sources and fabrication files in `hardware/`), custom
-firmware target, and a Python service — deployed and running 24/7.
+The full stack is here: the relay board (`hardware/`), the controller firmware
+(`firmware/`), and the server-side service (`bot/`) — deployed and running 24/7.
 
 ```
 WhatsApp / Telegram
@@ -23,10 +23,25 @@ WhatsApp / Telegram
   FastAPI service  ──► SQLite (members, permissions, access log)
         │
         ▼  MQTT downlink
-   ChirpStack v4  ──► LoRaWAN gateway ──► RAK3172 relay board ──► gate motor
+   ChirpStack v4  ──► LoRaWAN gateway ──► RAK3172 board (firmware/) ──► gate
         │
         ◄── ACK (~3 s) ─────────────────────────────────────────┘
 ```
+
+## Firmware
+
+`firmware/` — RUI3 sketch for the RAK3172-T on the relay board, joining as a
+LoRaWAN **Class C** device so downlinks arrive at any time.
+
+Commands are one byte: pulse, hold-on, off, toggle, a pulse of caller-specified
+length, and a status query. The controller answers on a separate port, and the
+ACK is sent **after the relay action completes**, not when the packet arrives —
+so the server can tell a tenant the gate actually moved. A status uplink
+reports relay state, join state and uptime; a heartbeat goes out every five
+minutes.
+
+Per-device OTAA credentials live in a gitignored `secrets.h`; see
+`firmware/README.md`.
 
 ## Hardware
 
@@ -130,9 +145,10 @@ receiver side.
 
 ## Not in this repository
 
-The end-device firmware lives in a separate tree and is not included here yet.
 Runtime data — the member database and access logs — is deliberately excluded:
-it contains personal data of the complex's tenants.
+it contains personal data of the complex's tenants. Credentials are supplied
+through `.env` (service) and `secrets.h` (firmware), neither of which is
+committed.
 
 ## License
 

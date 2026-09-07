@@ -1,5 +1,7 @@
 # Secrets — NEVER commit
 .env
+secrets.h
+!secrets.h.example
 .env.*
 !.env.example
 *.key
